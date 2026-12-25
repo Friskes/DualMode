@@ -4,12 +4,13 @@ use crate::config::Config;
 use crate::engine::{Engine, Event, Job};
 use crate::games::{Game, Watch};
 use crate::history::{self, By};
+use crate::lang::{self, t};
 use crate::layout::{Mode, WINDOW_EXE};
 use crate::log;
 use crate::monitors::{self, Dual};
 use crate::signals::SIGNALS;
 use crate::tray::{self, Tray};
-use crate::{autostart, ddc, journal, known, lang, wins};
+use crate::{autostart, ddc, journal, known, wins};
 use std::cell::RefCell;
 use std::panic::AssertUnwindSafe;
 use std::path::PathBuf;
@@ -26,7 +27,7 @@ use windows::Win32::System::RemoteDesktop::{
 use windows::Win32::System::Threading::SetProcessShutdownParameters;
 use windows::Win32::UI::Accessibility::{HWINEVENTHOOK, SetWinEventHook};
 use windows::Win32::UI::WindowsAndMessaging::*;
-use windows::core::{PCWSTR, PWSTR, w};
+use windows::core::{HSTRING, PCWSTR, PWSTR, w};
 
 const CLASS: PCWSTR = w!("DualModeApp");
 /// Окно программы: класс, который даёт ему winit, и заголовок.
@@ -171,9 +172,24 @@ pub fn install(on: bool, user: Option<String>) -> windows::core::Result<()> {
     if on { autostart::install(&user.unwrap_or_else(autostart::user)) } else { autostart::remove() }
 }
 
+/// Программу запустили прямо из архива: он распакован во временную папку, и туда нельзя привязывать автозапуск.
+fn ask_to_unpack() {
+    lang::set(0);
+    let text = t(
+        "Unpack the whole archive first: dualmode-window.exe must lie next to this file",
+        "Сначала распакуйте архив целиком: рядом с этим файлом должен лежать dualmode-window.exe",
+    );
+    unsafe {
+        MessageBoxW(None, &HSTRING::from(text), w!("DualMode"), MB_ICONWARNING);
+    }
+}
+
 /// Запуск пользователем: открывает окно, а закрытую программу сначала запускает через Планировщик. В первый раз Windows
 /// спросит, дать ли права администратора; без них программа тоже работает, но двигает не все окна.
 pub fn open() {
+    if !folder().join(WINDOW_EXE).is_file() {
+        return ask_to_unpack();
+    }
     let start = || if autostart::is_installed() { autostart::start() } else { install(true, None) };
     if running().is_none() && start().is_err() {
         return run(true);

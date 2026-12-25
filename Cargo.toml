@@ -1,6 +1,6 @@
 [package]
 name = "dualmode"
-version = "1.3.0"
+version = "1.3.1"
 edition = "2024"
 rust-version = "1.100"
 description = "Switches a dual mode monitor (4K 240 Hz / 1080p 480 Hz and alike) and keeps windows in place"
