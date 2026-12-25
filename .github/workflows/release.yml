@@ -1,0 +1,32 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v7
+      - name: Check that the tag matches the version
+        run: |
+          $version = (cargo metadata --no-deps --format-version 1 | ConvertFrom-Json).packages[0].version
+          if ("v$version" -ne $env:GITHUB_REF_NAME) { throw "Cargo.toml says $version, the tag is $env:GITHUB_REF_NAME" }
+      - run: cargo test
+      - run: cargo build --release
+      - name: Pack
+        run: |
+          New-Item -ItemType Directory DualMode | Out-Null
+          Copy-Item target/release/dualmode.exe, target/release/dualmode-window.exe, LICENSE DualMode
+          Compress-Archive DualMode "DualMode-$env:GITHUB_REF_NAME-x64.zip"
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create $env:GITHUB_REF_NAME "DualMode-$env:GITHUB_REF_NAME-x64.zip" --generate-notes --verify-tag

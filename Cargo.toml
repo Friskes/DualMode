@@ -1,0 +1,68 @@
+[package]
+name = "dualmode"
+version = "1.3.0"
+edition = "2024"
+rust-version = "1.100"
+description = "Switches a dual mode monitor (4K 240 Hz / 1080p 480 Hz and alike) and keeps windows in place"
+repository = "https://github.com/Friskes/DualMode"
+license = "MIT"
+readme = "README.md"
+keywords = ["monitor", "dual-mode", "windows", "ddc-ci", "refresh-rate"]
+categories = ["command-line-utilities"]
+publish = false
+
+[[bin]]
+name = "dualmode"
+path = "src/main.rs"
+
+[[bin]]
+name = "dualmode-window"
+path = "src/window/main.rs"
+
+[dependencies]
+eframe = { version = "0.38.1", default-features = false, features = ["glow", "default_fonts", "clipboard"] }
+
+[dependencies.windows]
+version = "0.101"
+features = [
+    "Wdk_System_Threading",
+    "Win32_Devices_Display",
+    "Win32_Foundation",
+    "Win32_Globalization",
+    "Win32_Graphics_Dwm",
+    "Win32_Graphics_Gdi",
+    "Win32_Security",
+    "Win32_System_Com",
+    "Win32_System_Console",
+    "Win32_System_Diagnostics_Etw",
+    "Win32_System_Diagnostics_ToolHelp",
+    "Win32_System_LibraryLoader",
+    "Win32_System_Ole",
+    "Win32_System_Registry",
+    "Win32_System_RemoteDesktop",
+    "Win32_System_SystemInformation",
+    "Win32_System_TaskScheduler",
+    "Win32_System_Threading",
+    "Win32_System_Time",
+    "Win32_System_Variant",
+    "Win32_UI_Accessibility",
+    "Win32_UI_HiDpi",
+    "Win32_UI_Input_KeyboardAndMouse",
+    "Win32_UI_Shell",
+    "Win32_UI_Shell_Common",
+    "Win32_UI_WindowsAndMessaging",
+]
+
+[build-dependencies]
+winresource = "0.1.34"
+
+[lints.rust]
+unsafe_op_in_unsafe_fn = "deny"
+
+[lints.clippy]
+unwrap_used = "warn"
+
+[profile.release]
+opt-level = 2
+lto = "thin"
+strip = true

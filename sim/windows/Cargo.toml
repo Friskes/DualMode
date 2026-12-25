@@ -1,0 +1,22 @@
+[package]
+name = "windows"
+version = "0.0.0"
+edition = "2024"
+description = "Fake Windows desktop for the DualMode simulator"
+publish = false
+
+[dependencies.real]
+package = "windows"
+version = "0.101"
+features = [
+    "Win32_Devices_Display",
+    "Win32_Foundation",
+    "Win32_Graphics_Dwm",
+    "Win32_Graphics_Gdi",
+    "Win32_Security",
+    "Win32_System_Registry",
+    "Win32_System_Threading",
+    "Win32_UI_HiDpi",
+    "Win32_UI_Input_KeyboardAndMouse",
+    "Win32_UI_WindowsAndMessaging",
+]
